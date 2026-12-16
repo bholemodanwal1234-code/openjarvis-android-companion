@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,21 +21,29 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extract Android project ZIP
         run: |
           mkdir -p android-companion
           unzip -o openjarvis-android-companion.zip -d android-companion
 
-      - name: Locate Gradle project
+      - name: Find and Build Android Project
         run: |
-          find android-companion -type f \( -name settings.gradle -o -name settings.gradle.kts \)
+          SETTINGS_FILE=$(find android-companion -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
 
-      - name: Build Debug APK
-        run: |
-          cd android-companion
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: Gradle settings file not found"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Gradle project found at: $PROJECT_DIR"
+
+          cd "$PROJECT_DIR"
           gradle assembleDebug --no-daemon
 
       - name: Upload APK
@@ -42,3 +51,5 @@ jobs:
         with:
           name: openjarvis-android-companion-apk
           path: android-companion/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
