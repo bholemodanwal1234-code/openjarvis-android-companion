@@ -15,7 +15,6 @@ steps:
     run: |
       mkdir android-companion
       unzip "openjarvis-android-companion (1).zip" -d android-companion
-
   - name: Build Debug APK
     working-directory: android-companion
     run: gradle assembleDebug --no-daemon
