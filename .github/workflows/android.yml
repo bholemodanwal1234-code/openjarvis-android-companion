@@ -14,7 +14,7 @@ steps:
   - name: Extract Android project ZIP
     run: |
       mkdir android-companion
-      unzip openjarvis-android-companion.zip -d android-companion
+      unzip "openjarvis-android-companion (1).zip" -d android-companion
 
   - name: Build Debug APK
     working-directory: android-companion
